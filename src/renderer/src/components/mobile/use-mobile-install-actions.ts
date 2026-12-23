@@ -14,7 +14,7 @@ export function useMobileInstallActions(platform: Platform): {
   const mountedRef = useMountedRef()
 
   const openInstallUrl = useCallback((): void => {
-    openAppHttpLink(getInstallCopy(platform).url)
+    openAppHttpLink(getInstallCopy(platform).url, { destination: 'system' })
   }, [platform])
 
   const openAndroidInstallGuide = useCallback((): void => {

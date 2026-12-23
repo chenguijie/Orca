@@ -8099,7 +8099,6 @@
           "5f539ff331": "Dispositivos emparejados"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "e7a3ae8c4e": "Móvil",
           "174f4a3c6d": "Controla terminales y agentes desde tu teléfono.",
           "682293cadf": "Mostrar el botón de Orca Mobile en la parte superior de la barra lateral izquierda.",
@@ -15291,8 +15290,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "Descargar APK",
-              "openAppStore": "Abrir App Store"
+              "downloadApk": "Descargar APK"
             }
           }
         },
@@ -25844,5 +25842,8 @@
     "moveLeft": "Mover a la izquierda",
     "moveRight": "Mover a la derecha",
     "reset": "Restablecer el orden de las pestañas"
+  },
+  "fork": {
+    "iosGuide": "Guía de compilación de iOS"
   }
 }

@@ -9728,7 +9728,6 @@
           "5f539ff331": "Eşleştirilmiş Cihazlar"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "installIntro": "Orca Mobile'ı",
           "installOutro": " üzerinden yükleyin, ardından aşağıdan eşleştirin.",
           "androidApkLabel": "Android APK",
@@ -17033,8 +17032,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "APK indir",
-              "openAppStore": "App Store'u aç"
+              "downloadApk": "APK indir"
             }
           }
         },
@@ -31112,5 +31110,8 @@
       "differingState": "Orca bu klasör için WSL yolu ile {{drivePath}} konumunda farklı bilgiler kaydetmiş. Hiçbir değişiklik yapılmadı.",
       "projectSplit": "Bu projede dönüşüme dâhil olmayan bir repository de var. Hiçbir değişiklik yapılmadı."
     }
+  },
+  "fork": {
+    "iosGuide": "iOS derleme kılavuzu"
   }
 }

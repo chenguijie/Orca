@@ -11,7 +11,7 @@
 - 未配置签名时，测试包仅保存在该次 Actions 的 `pumpkii-android` 构件中。包名后缀为 `.preview`，使用 Expo 测试签名，供开发验证。不要分发给团队或用于生产配对。
 - 正式发布需要 GitHub Actions 环境 `pumpkii-android-signing` 中的 `ORCA_ANDROID_KEYSTORE_BASE64`、`ORCA_ANDROID_KEYSTORE_PASSWORD`、`ORCA_ANDROID_KEY_ALIAS` 和 `ORCA_ANDROID_KEY_PASSWORD`。分别填写原公司签名库的 Base64、库密码、签名别名和密钥密码。保持原密钥才能覆盖已安装版本。不要把密钥或密码提交到仓库。
 - 只允许 main 分支访问签名环境。Gradle 构建结束后使用 Android SDK 的 apksigner 签名并校验证书。手动构建仅生成 Actions 构件，推送至 main 触发的签名构建会发布到**公开** GitHub Releases。请先保护 main 分支并审核工作流变更。预期证书 SHA-256 为 `e7a33074e652401a6b768e5d352e98e31a78e16dd31b7c8c0f4f8c436fa69937`。
-- 工作流使用运行编号 N 生成版本 `0.1.N` 和 versionCode `10000 + N`。版本标签为 `pumpkii-android-v0.1.N`，固定下载入口为 `pumpkii-android`。若重建工作流导致编号重置，需先调整版本策略。
+- 工作流使用运行编号 N 生成版本 `0.1.N` 和 versionCode `10000 + N`。正式版标签为 `pumpkii-android-v0.1.N`。二维码使用固定的 `pumpkii-android` 入口，标记为预发布以便区分，APK 与版本标签下的文件相同。若重建工作流导致编号重置，需先调整版本策略。
 
 ## iOS
 

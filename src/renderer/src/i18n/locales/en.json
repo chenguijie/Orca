@@ -9725,7 +9725,6 @@
           "5f539ff331": "Paired devices"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "installIntro": "Install Orca Mobile from the",
           "installOutro": ", then pair below.",
           "androidApkLabel": "Android APK",
@@ -17033,8 +17032,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "Download APK",
-              "openAppStore": "Open App Store"
+              "downloadApk": "Download APK"
             }
           }
         },
@@ -31112,5 +31110,8 @@
     "moveLeft": "Move left",
     "moveRight": "Move right",
     "reset": "Reset tab order"
+  },
+  "fork": {
+    "iosGuide": "iOS build guide"
   }
 }

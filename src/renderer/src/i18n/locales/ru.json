@@ -8932,7 +8932,6 @@
           "5f539ff331": "Сопряжённые устройства"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "installIntro": "Установите Orca Mobile из",
           "installOutro": ", затем выполните сопряжение ниже.",
           "androidApkLabel": "Android APK",
@@ -16139,8 +16138,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "Скачать APK",
-              "openAppStore": "Открыть App Store"
+              "downloadApk": "Скачать APK"
             }
           }
         },
@@ -26195,5 +26193,8 @@
     "moveLeft": "Переместить влево",
     "moveRight": "Переместить вправо",
     "reset": "Сбросить порядок вкладок"
+  },
+  "fork": {
+    "iosGuide": "Сборка для iOS"
   }
 }

@@ -187,7 +187,7 @@ jobs:
           tag="pumpkii-android-v$VERSION"
           files=(Orca-Pumpkii.apk Orca-Pumpkii.apk.sha256)
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" "${files[@]}" --prerelease --target "$GITHUB_SHA" --title "Orca Pumpkii v$VERSION" --notes "Android · $GITHUB_SHA"
+            gh release create "$tag" "${files[@]}" --latest=false --target "$GITHUB_SHA" --title "Orca Pumpkii v$VERSION" --notes "Android · $GITHUB_SHA"
           fi
           if gh release view pumpkii-android >/dev/null 2>&1; then
             current=$(gh release view pumpkii-android --json name --jq .name)

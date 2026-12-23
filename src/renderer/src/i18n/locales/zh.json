@@ -8849,7 +8849,6 @@
           "5f539ff331": "配对设备"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "Apple Store",
           "e7a3ae8c4e": "移动端",
           "174f4a3c6d": "用手机控制终端和代理",
           "682293cadf": "在左侧边栏顶部显示 Orca 手机端按钮",
@@ -16150,8 +16149,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "下载 APK",
-              "openAppStore": "打开 App Store"
+              "downloadApk": "下载 APK"
             }
           }
         },
@@ -30506,5 +30504,8 @@
     "moveLeft": "左移",
     "moveRight": "右移",
     "reset": "重置标签页顺序"
+  },
+  "fork": {
+    "iosGuide": "iOS 构建指南"
   }
 }

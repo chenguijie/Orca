@@ -8712,7 +8712,6 @@
           "5f539ff331": "페어링된 장치"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "앱스토어",
           "e7a3ae8c4e": "모바일",
           "174f4a3c6d": "휴대폰에서 터미널과 에이전트를 제어하세요.",
           "682293cadf": "왼쪽 사이드바 상단에 Orca Mobile 버튼을 표시합니다.",
@@ -16073,8 +16072,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "APK 다운로드",
-              "openAppStore": "App Store 열기"
+              "downloadApk": "APK 다운로드"
             }
           }
         },
@@ -28755,5 +28753,8 @@
     "moveLeft": "왼쪽으로 이동",
     "moveRight": "오른쪽으로 이동",
     "reset": "탭 순서 초기화"
+  },
+  "fork": {
+    "iosGuide": "iOS 빌드 가이드"
   }
 }

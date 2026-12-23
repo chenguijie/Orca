@@ -8417,7 +8417,6 @@
           "5f539ff331": "ペアリングされたデバイス"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "アプリストア",
           "e7a3ae8c4e": "モバイル",
           "174f4a3c6d": "スマートフォンからターミナルと Agent を操作します。",
           "682293cadf": "左サイドバー上部に Orca Mobile ボタンを表示します。",
@@ -15657,8 +15656,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "APK をダウンロード",
-              "openAppStore": "App Store を開く"
+              "downloadApk": "APK をダウンロード"
             }
           }
         },
@@ -26523,5 +26521,8 @@
     "moveLeft": "左へ移動",
     "moveRight": "右へ移動",
     "reset": "タブの順序をリセット"
+  },
+  "fork": {
+    "iosGuide": "iOS ビルドガイド"
   }
 }

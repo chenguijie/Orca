@@ -8520,7 +8520,6 @@
           "283bebb198": "Configurações MCP"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "installIntro": "Instale o Orca Mobile pela",
           "installOutro": ", depois pareie abaixo.",
           "androidApkLabel": "APK do Android",
@@ -17668,8 +17667,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "Baixar APK",
-              "openAppStore": "Abrir App Store"
+              "downloadApk": "Baixar APK"
             }
           }
         },
@@ -26448,5 +26446,8 @@
     "moveLeft": "Mover para a esquerda",
     "moveRight": "Mover para a direita",
     "reset": "Restaurar ordem das abas"
+  },
+  "fork": {
+    "iosGuide": "Guia de compilação do iOS"
   }
 }

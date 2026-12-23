@@ -8460,7 +8460,6 @@
           "5f539ff331": "Appareils appairés"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "installIntro": "Installez Orca Mobile depuis",
           "installOutro": ", puis appairez ci-dessous.",
           "androidApkLabel": "APK Android",
@@ -15616,8 +15615,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "Télécharger l'APK",
-              "openAppStore": "Ouvrir l'App Store"
+              "downloadApk": "Télécharger l'APK"
             }
           }
         },
@@ -25868,5 +25866,8 @@
     "moveLeft": "Déplacer vers la gauche",
     "moveRight": "Déplacer vers la droite",
     "reset": "Réinitialiser l’ordre des onglets"
+  },
+  "fork": {
+    "iosGuide": "Guide de compilation iOS"
   }
 }

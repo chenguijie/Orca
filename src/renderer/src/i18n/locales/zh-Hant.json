@@ -8428,7 +8428,6 @@
           "5f539ff331": "配對裝置"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "installIntro": "安裝 Orca Mobile，請前往",
           "installOutro": "，然後在下方配對。",
           "androidApkLabel": "Android APK",
@@ -15468,8 +15467,7 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "下載 APK",
-              "openAppStore": "開啟 App Store"
+              "downloadApk": "下載 APK"
             }
           }
         },
@@ -25043,5 +25041,8 @@
     "moveLeft": "左移",
     "moveRight": "右移",
     "reset": "重設分頁順序"
+  },
+  "fork": {
+    "iosGuide": "iOS 建置指南"
   }
 }
