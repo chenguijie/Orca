@@ -1,0 +1,100 @@
+name: Pumpkii Android signing check
+
+on:
+  push:
+    branches: ['ci/pumpkii-android-01a2a0b1']
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    if: github.repository == 'chenguijie/Orca' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: pumpkii-android-signing
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Require the existing release signing identity
+        env:
+          READY: ${{ secrets.ORCA_ANDROID_KEYSTORE_BASE64 != '' && secrets.ORCA_ANDROID_KEY_ALIAS != '' && secrets.ORCA_ANDROID_KEY_PASSWORD != '' && secrets.ORCA_ANDROID_KEYSTORE_PASSWORD != '' }}
+        run: test "$READY" = true
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: ./.github/actions/setup-pnpm
+        with:
+          package-json-file: mobile/package.json
+      - uses: ./.github/actions/install-mobile-dependencies
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Prepare independent Android version and package
+        working-directory: mobile
+        env:
+          SIGNED: ${{ secrets.ORCA_ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs')
+          const manifest = require('./app.json')
+          const build = Number(process.env.GITHUB_RUN_NUMBER)
+          const app = manifest.expo
+          app.version = '0.1.' + build
+          app.android.versionCode = 10000 + build
+          if (process.env.SIGNED !== 'true') app.android.package += '.preview'
+          fs.writeFileSync('app.json', JSON.stringify(manifest, null, 2))
+          NODE
+          pnpm exec expo prebuild --platform android --no-install
+      - name: Assemble Android release without signing credentials
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon --max-workers=2 :app:assembleRelease
+      - name: Sign APK and verify signing identity
+        id: apk
+        working-directory: mobile
+        env:
+          KEYSTORE: ${{ secrets.ORCA_ANDROID_KEYSTORE_BASE64 }}
+          ORCA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ORCA_ANDROID_KEYSTORE_PASSWORD }}
+          ORCA_ANDROID_KEY_ALIAS: ${{ secrets.ORCA_ANDROID_KEY_ALIAS }}
+          ORCA_ANDROID_KEY_PASSWORD: ${{ secrets.ORCA_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          test -x "$tools"
+          mkdir -p build/pumpkii
+          signed=false
+          if [[ -n "$KEYSTORE" ]]; then
+            umask 077
+            store="$RUNNER_TEMP/pumpkii.p12"
+            trap 'rm -f "$store"' EXIT
+            printf '%s' "$KEYSTORE" | base64 --decode > "$store"
+            unset KEYSTORE
+            name=Orca-Pumpkii.apk
+            "$tools" sign --ks "$store" --ks-type PKCS12 --ks-key-alias "$ORCA_ANDROID_KEY_ALIAS" \
+              --ks-pass env:ORCA_ANDROID_KEYSTORE_PASSWORD --key-pass env:ORCA_ANDROID_KEY_PASSWORD \
+              --v4-signing-enabled false --out "build/pumpkii/$name" "$apk"
+            signed=true
+          else
+            name=Orca-Pumpkii-preview.apk
+            cp "$apk" "build/pumpkii/$name"
+          fi
+          unset ORCA_ANDROID_KEYSTORE_PASSWORD ORCA_ANDROID_KEY_PASSWORD ORCA_ANDROID_KEY_ALIAS
+          "$tools" verify --print-certs "build/pumpkii/$name" > "$RUNNER_TEMP/certificate"
+          fingerprint=$(awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}' "$RUNNER_TEMP/certificate")
+          application=$("$(dirname "$tools")/aapt" dump badging "build/pumpkii/$name" | sed -n '/^package: /p')
+          if [[ "$signed" == true ]]; then
+            test "$fingerprint" = e7a33074e652401a6b768e5d352e98e31a78e16dd31b7c8c0f4f8c436fa69937
+            [[ "$application" == "package: name='click.pumpkii.orca.mobile'"* ]]
+          fi
+          (cd build/pumpkii && sha256sum "$name" > "$name.sha256")
+          printf '%s\n' "$application" "Certificate SHA-256: $fingerprint" "Bytes: $(stat -c%s "build/pumpkii/$name")" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "build/pumpkii/$name.sha256" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "signed=$signed" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p 'require("./app.json").expo.version')" >> "$GITHUB_OUTPUT"
+      - name: Confirm signed release build
+        if: steps.apk.outputs.signed != 'true'
+        run: exit 1

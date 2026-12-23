@@ -1,4 +1,5 @@
-import { isGooglePlayInstall, useWallAppUpdate } from '../../app-update/use-wall-app-update'
+import { FORK_URL, FORK_MOBILE_GUIDE } from '../../../../src/shared/updater/fork-releases'
+import { useWallAppUpdate } from '../../app-update/use-wall-app-update'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { leaveHostRoute } from '../../host-route-exit'
 import { useRouteHandoff } from '../../navigation/route-handoff'
@@ -12,9 +13,7 @@ import type { CompatVerdict } from '../../transport/connection/protocol-compat'
 import type { MobileWebBundleCompatVerdict } from '../../transport/web-bundle/mobile-web-bundle-compat'
 import type { PageRouteRefusalVerdict } from '../../mobile-web-shell/routing/page-route-policy'
 
-const RELEASES_URL = 'https://github.com/stablyai/orca/releases'
-const IOS_APP_STORE_URL = 'itms-apps://apps.apple.com/app/orca-ide/id6766130217'
-const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=dev.orca.app'
+const RELEASES_URL = `${FORK_URL}/releases`
 
 // Protocol/bundle/page-route walls are terminal: no native workspace fallback; update the relevant app or bundle.
 export type BlockedVerdict =
@@ -44,31 +43,13 @@ function blockRemedy(verdict: BlockedVerdict): BlockRemedy {
   }
 }
 
-// Play installs may only update through Play; other Android installs came from GitHub Releases.
-function mobileUpdateChannel(): 'app-store' | 'google-play' | 'github-releases' {
-  if (Platform.OS === 'ios') {
-    return 'app-store'
-  }
-  return isGooglePlayInstall ? 'google-play' : 'github-releases'
-}
-
 function mobileUpdateChannelTarget(t: Translate): { label: string; url: string } {
-  switch (mobileUpdateChannel()) {
-    case 'app-store':
-      return {
-        label: t('components.protocolBlockScreen.openAppStore', 'Open App Store'),
-        url: IOS_APP_STORE_URL
-      }
-    case 'google-play':
-      return {
-        label: t('components.protocolBlockScreen.openGooglePlay', 'Open Google Play'),
-        url: GOOGLE_PLAY_URL
-      }
-    case 'github-releases':
-      return {
-        label: t('components.protocolBlockScreen.openGitHubReleases', 'Open GitHub Releases'),
-        url: RELEASES_URL
-      }
+  return {
+    label:
+      Platform.OS === 'ios'
+        ? t('settings.aboutScreen.builds', 'Mobile downloads')
+        : t('components.protocolBlockScreen.openGitHubReleases', 'Open GitHub Releases'),
+    url: Platform.OS === 'ios' ? FORK_MOBILE_GUIDE + '#ios' : RELEASES_URL
   }
 }
 
@@ -93,43 +74,23 @@ function blockBody(verdict: BlockedVerdict, remedy: BlockRemedy, t: Translate): 
       'The workspace cached for this host is older than the host expects. Reconnect to this host to download the current one.'
     )
   }
+  if (remedy === 'update-mobile' && Platform.OS === 'ios') {
+    return t(
+      'components.protocolBlockScreen.iosGuide',
+      'This host needs a newer iOS app. Follow the iOS build guide, then try again.'
+    )
+  }
   if (verdict.reason === 'mobile-too-old') {
-    switch (mobileUpdateChannel()) {
-      case 'app-store':
-        return t(
-          'components.protocolBlockScreen.mobileTooOldAppStore',
-          'This host needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.'
-        )
-      case 'google-play':
-        return t(
-          'components.protocolBlockScreen.mobileTooOldGooglePlay',
-          'This host needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.'
-        )
-      case 'github-releases':
-        return t(
-          'components.protocolBlockScreen.mobileTooOldGitHubReleases',
-          'This host needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.'
-        )
-    }
+    return t(
+      'components.protocolBlockScreen.mobileTooOldGitHubReleases',
+      'This host needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.'
+    )
   }
   if (remedy === 'update-mobile') {
-    switch (mobileUpdateChannel()) {
-      case 'app-store':
-        return t(
-          'components.protocolBlockScreen.workspaceNeedsUpdateAppStore',
-          "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again."
-        )
-      case 'google-play':
-        return t(
-          'components.protocolBlockScreen.workspaceNeedsUpdateGooglePlay',
-          "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again."
-        )
-      case 'github-releases':
-        return t(
-          'components.protocolBlockScreen.workspaceNeedsUpdateGitHubReleases',
-          "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again."
-        )
-    }
+    return t(
+      'components.protocolBlockScreen.workspaceNeedsUpdateGitHubReleases',
+      "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again."
+    )
   }
   return t(
     'components.protocolBlockScreen.desktopTooOldBody',
@@ -164,7 +125,10 @@ export function ProtocolBlockScreen({ verdict }: Props) {
       : remedy === 'update-mobile'
         ? mobileAction
         : {
-            label: t('components.protocolBlockScreen.openGitHubReleases', 'Open GitHub Releases'),
+            label:
+              Platform.OS === 'ios'
+                ? t('settings.aboutScreen.builds', 'Mobile downloads')
+                : t('components.protocolBlockScreen.openGitHubReleases', 'Open GitHub Releases'),
             url: RELEASES_URL
           }
 

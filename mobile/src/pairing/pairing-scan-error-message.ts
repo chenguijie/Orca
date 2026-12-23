@@ -1,8 +1,12 @@
+import { FORK_APK_URL, FORK_MOBILE_GUIDE } from '../../../src/shared/updater/fork-releases'
 import type { Translate } from '../i18n/mobile-i18n'
 
 function isOrcaInstallUrl(data: string): boolean {
   try {
     const url = new URL(data.trim())
+    if (url.href === FORK_APK_URL || url.href === FORK_MOBILE_GUIDE + '#ios') {
+      return true
+    }
     const path = url.pathname.replace(/\/$/, '')
     switch (url.origin) {
       case 'https://apps.apple.com':

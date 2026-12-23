@@ -1076,11 +1076,7 @@
       "backToHosts": "Volver a hosts",
       "desktopTooOldBody": "La versión de Orca de este host es demasiado antigua para tu versión actual de Orca Mobile. Actualiza Orca en ese host y vuelve a intentarlo con este host.",
       "getVersion": "Obtener Orca {{version}}",
-      "mobileTooOldAppStore": "Este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde la App Store y vuelve a intentarlo con este host.",
-      "mobileTooOldGooglePlay": "Este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde Google Play y vuelve a intentarlo con este host.",
       "mobileTooOldGitHubReleases": "Este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde GitHub Releases y vuelve a intentarlo con este host.",
-      "openAppStore": "Abrir App Store",
-      "openGooglePlay": "Abrir Google Play",
       "openGitHubReleases": "Abrir GitHub Releases",
       "refreshRecoveryNote": "Si este mensaje persiste, elimina este host y vuelve a emparejarlo.",
       "refreshWorkspaceBody": "La versión en caché del espacio de trabajo de este host es anterior a la que espera el host. Vuelve a conectarte a este host para descargar la versión actual.",
@@ -1088,8 +1084,6 @@
       "updateDesktopTitle": "Actualiza Orca en este host",
       "updateMobileTitle": "Actualiza Orca Mobile",
       "updateRecoveryNote": "¿Ya has actualizado? Vuelve a Hosts y actualiza la conexión. Si este mensaje persiste, elimina este host y vuelve a emparejarlo.",
-      "workspaceNeedsUpdateAppStore": "El espacio de trabajo móvil de este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde la App Store y vuelve a intentarlo con este host.",
-      "workspaceNeedsUpdateGooglePlay": "El espacio de trabajo móvil de este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde Google Play y vuelve a intentarlo con este host.",
       "workspaceNeedsUpdateGitHubReleases": "El espacio de trabajo móvil de este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde GitHub Releases y vuelve a intentarlo con este host."
     },
     "richMarkdownEditor": {
@@ -1304,12 +1298,7 @@
       "handshaking": "negociando la conexión",
       "noEvents": "Aún no hay eventos de conexión. Aparecerán a medida que la aplicación intente conectarse a este host.",
       "noHosts": "No hay hosts emparejados.",
-      "privacyHint": "Envía un informe de tamaño limitado con los datos sensibles ocultos, que incluye el nombre del host, el punto de conexión, las versiones, el estado de la conexión y los eventos; nunca el contenido del terminal ni las credenciales.",
       "reconnecting": "reconectando",
-      "retrySending": "Reintentar envío",
-      "sendDiagnostics": "Enviar diagnóstico",
-      "sending": "Enviando…",
-      "sent": "Diagnósticos enviados",
       "stateWithAttempt": "{{state}} · intento {{attempts}}",
       "title": "Diagnóstico de red"
     },
@@ -2963,7 +2952,6 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "No se pudo abrir el enlace. Vuelve a intentarlo.",
-      "socialProfile": "Orca en X",
       "sourceCode": "Código fuente de Orca",
       "tagline": "IDE de código abierto con agentes para creadores 100x",
       "title": "Acerca de",

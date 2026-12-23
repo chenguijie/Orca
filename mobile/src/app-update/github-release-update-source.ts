@@ -1,12 +1,12 @@
 import * as z from 'zod'
+import { FORK_REPO } from '../../../src/shared/updater/fork-releases'
 import { compareAppVersions } from '../../../src/shared/app-lifecycle/identity/app-version'
 import type { AppUpdateCheckResult, AppUpdateSource } from './app-update-source'
 import { isNewerReleaseVersion } from './app-update-source'
 
-const REPO_API = 'https://api.github.com/repos/stablyai/orca'
+const REPO_API = `https://api.github.com/repos/${FORK_REPO}`
 // Use tag refs: newest-first release/Atom windows can fill with desktop releases and hide mobile updates; Android releases all carry prerelease flag.
-/** dev.orca.app releases: Google's Play-signed universal APK. */
-export const ANDROID_RELEASE_TAG_PREFIX = 'android-v'
+export const ANDROID_RELEASE_TAG_PREFIX = 'pumpkii-android-v'
 /** com.stably.orca.mobile releases, signed with the Expo debug key. */
 export const RETIRED_ANDROID_RELEASE_TAG_PREFIX = 'mobile-android-v'
 // Probe bounded older candidates: workflow tags before APK build, so failed build can leave unpublished tag.

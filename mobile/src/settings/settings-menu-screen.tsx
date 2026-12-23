@@ -1,3 +1,4 @@
+import { FORK_SUPPORT_URL, FORK_MOBILE_GUIDE } from '../../../src/shared/updater/fork-releases'
 import type { ReactNode } from 'react'
 import { useRouter } from 'expo-router'
 import { Shield, LifeBuoy } from 'lucide-react-native'
@@ -55,14 +56,14 @@ export function SettingsMenuSections({
             label: t('settings.menuScreen.privacyPolicy', 'Privacy Policy'),
             icon: Shield,
             external: true,
-            onPress: () => void openExternal('https://orca.dev/privacy')
+            onPress: () => void openExternal(FORK_MOBILE_GUIDE + '#privacy')
           },
           {
             id: 'support',
             label: t('settings.menuScreen.support', 'Support'),
             icon: LifeBuoy,
             external: true,
-            onPress: () => void openExternal('https://github.com/stablyai/orca/issues')
+            onPress: () => void openExternal(FORK_SUPPORT_URL)
           }
         ]}
       />

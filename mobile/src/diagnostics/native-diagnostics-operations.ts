@@ -7,13 +7,11 @@ import {
   readConnectionDiagnosticsSnapshot,
   readHydratedConnectionLog
 } from './connection-diagnostics-screen-data'
-import { getReportableConnectionIncidentId } from './connection-diagnostics-analysis'
 import {
   buildConnectionDiagnosticsReport,
   formatConnectionLogHistory
 } from './connection-diagnostics-report'
 import { NATIVE_APP_LOG_ID } from './native-render-log'
-import { submitConnectionDiagnostics } from './connection-diagnostics-submission'
 import type { DiagnosticsDeviceOperations } from './diagnostics-device-operations'
 import { BRIDGE_PROTOCOL_VERSION } from '../mobile-web-shell/bridge/protocol/bridge-frame-fields'
 
@@ -34,10 +32,7 @@ export function createNativeDiagnosticsOperations(
       const appEntries = await readHydratedConnectionLog(connectionLogStore, NATIVE_APP_LOG_ID)
       if (!host) {
         return {
-          report: `Orca Mobile connection diagnostics\nApp: Orca Mobile ${appVersion} · ${platform}\nNo paired hosts.\n\n${formatConnectionLogHistory(appEntries)}`,
-          appVersion,
-          platform,
-          incidentId: null
+          report: `Orca Mobile connection diagnostics\nApp: Orca Mobile ${appVersion} · ${platform}\nNo paired hosts.\n\n${formatConnectionLogHistory(appEntries)}`
         }
       }
       const snapshot = await readConnectionDiagnosticsSnapshot(context, connectionLogStore, host.id)
@@ -58,18 +53,8 @@ export function createNativeDiagnosticsOperations(
           activePath: snapshot.activePath,
           pendingPath: snapshot.pendingPath,
           bridgeProtocolVersion: BRIDGE_PROTOCOL_VERSION
-        }),
-        appVersion,
-        platform,
-        incidentId: getReportableConnectionIncidentId({
-          endpoint: host.endpoint,
-          state: snapshot.state,
-          activePath: snapshot.activePath,
-          pendingPath: snapshot.pendingPath,
-          entries: snapshot.entries
         })
       }
-    },
-    submit: submitConnectionDiagnostics
+    }
   }
 }

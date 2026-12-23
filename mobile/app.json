@@ -28,7 +28,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.stably.orca.mobile",
+      "bundleIdentifier": "click.pumpkii.orca.mobile",
       "buildNumber": "1",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
@@ -94,9 +94,8 @@
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
       ],
-      "package": "dev.orca.app",
-      "versionCode": 34,
-      "googleServicesFile": "./google-services.json"
+      "package": "click.pumpkii.orca.mobile",
+      "versionCode": 34
     },
     "plugins": [
       "expo-router",

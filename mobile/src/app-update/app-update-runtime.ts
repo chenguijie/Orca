@@ -8,7 +8,6 @@ import {
   saveAppUpdateCheck,
   saveDismissedAppUpdateVersion
 } from '../storage/app-update-preferences'
-import { appStoreUpdateSource } from './app-store-update-source'
 import { createAppUpdateChecker, type AppUpdateState } from './app-update-checker'
 import type { AppUpdateSource } from './app-update-source'
 import {
@@ -38,9 +37,6 @@ function resolveAppUpdateSource(): AppUpdateSource | null {
       (input, init) => fetch(input, init),
       isRetiredGithubAndroidApp ? RETIRED_ANDROID_RELEASE_TAG_PREFIX : ANDROID_RELEASE_TAG_PREFIX
     )
-  }
-  if (Platform.OS === 'ios') {
-    return appStoreUpdateSource
   }
   return null
 }
@@ -73,7 +69,7 @@ export function useAppUpdateState(): AppUpdateState {
   return useSyncExternalStore(appUpdateChecker.subscribe, appUpdateChecker.getSnapshot)
 }
 
-/** Opens the update the check found: the GitHub release (Android) or App Store (iOS). */
+/** Opens the update the check found: the fork’s signed Android release. */
 export function openAppUpdate(url: string): void {
   void Linking.openURL(url).catch(() => {})
 }
