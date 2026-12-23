@@ -1,26 +1,61 @@
-name: Pumpkii Android signing check
+name: Pumpkii Mobile
 
 on:
   push:
-    branches: ['ci/pumpkii-android-01a2a0b1']
+    branches: [main]
+    paths:
+      - 'mobile/app/**'
+      - 'mobile/src/**'
+      - 'mobile/assets/**'
+      - 'mobile/locales/**'
+      - 'mobile/modules/**'
+      - 'mobile/packages/**'
+      - 'mobile/patches/**'
+      - 'mobile/plugins/**'
+      - 'mobile/scripts/build-*.mjs'
+      - 'mobile/app.config.js'
+      - 'mobile/app.json'
+      - 'mobile/index.js'
+      - 'mobile/metro.config.js'
+      - 'mobile/package.json'
+      - 'mobile/pnpm-*.yaml'
+      - 'mobile/tsconfig.json'
+      - 'src/shared/**'
+      - '!**/*.md'
+      - '!**/*.test.*'
+      - '!**/*.test-fixture.*'
+      - '!**/*.fixture.*'
+      - '!**/__tests__/**'
+      - '!**/__fixtures__/**'
+      - '!mobile/**/*.ios.*'
+      - '!mobile/plugins/ios-*'
+      - '!mobile/**/ios/**'
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        description: Build target
+        options: [android, ios-simulator]
+        default: android
 
 permissions:
   contents: read
 
+concurrency:
+  group: pumpkii-mobile-${{ github.ref }}-${{ inputs.target || 'android' }}
+  cancel-in-progress: false
+
 jobs:
   android:
-    if: github.repository == 'chenguijie/Orca' && github.run_attempt == 1
+    if: github.repository == 'chenguijie/Orca' && github.ref == 'refs/heads/main' && inputs.target != 'ios-simulator'
     runs-on: ubuntu-latest
     environment: pumpkii-android-signing
     timeout-minutes: 60
+    outputs:
+      signed: ${{ steps.apk.outputs.signed }}
+      version: ${{ steps.apk.outputs.version }}
     steps:
       - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Require the existing release signing identity
-        env:
-          READY: ${{ secrets.ORCA_ANDROID_KEYSTORE_BASE64 != '' && secrets.ORCA_ANDROID_KEY_ALIAS != '' && secrets.ORCA_ANDROID_KEY_PASSWORD != '' && secrets.ORCA_ANDROID_KEYSTORE_PASSWORD != '' }}
-        run: test "$READY" = true
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -29,11 +64,26 @@ jobs:
         with:
           package-json-file: mobile/package.json
       - uses: ./.github/actions/install-mobile-dependencies
+      - name: Check whether the app imports changed shared files
+        id: inputs
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$BEFORE" =~ ^[a-f0-9]{40}$ && "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            git fetch --no-tags --depth=1 origin "$BEFORE"
+            git diff --name-only --no-renames -z "$BEFORE" HEAD -- mobile src/shared > "$RUNNER_TEMP/changes"
+            node mobile/scripts/android-build-inputs.mjs "$RUNNER_TEMP/changes" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-java@v5
+        if: steps.inputs.outputs.build == 'true'
         with:
           distribution: temurin
           java-version: 17
       - name: Prepare independent Android version and package
+        if: steps.inputs.outputs.build == 'true'
         working-directory: mobile
         env:
           SIGNED: ${{ secrets.ORCA_ANDROID_KEYSTORE_BASE64 != '' }}
@@ -50,10 +100,12 @@ jobs:
           NODE
           pnpm exec expo prebuild --platform android --no-install
       - name: Assemble Android release without signing credentials
+        if: steps.inputs.outputs.build == 'true'
         working-directory: mobile/android
         run: ./gradlew --no-daemon --max-workers=2 :app:assembleRelease
       - name: Sign APK and verify signing identity
         id: apk
+        if: steps.inputs.outputs.build == 'true'
         working-directory: mobile
         env:
           KEYSTORE: ${{ secrets.ORCA_ANDROID_KEYSTORE_BASE64 }}
@@ -83,18 +135,100 @@ jobs:
             cp "$apk" "build/pumpkii/$name"
           fi
           unset ORCA_ANDROID_KEYSTORE_PASSWORD ORCA_ANDROID_KEY_PASSWORD ORCA_ANDROID_KEY_ALIAS
+          echo "Verifying signed APK with $tools"
           "$tools" verify --print-certs "build/pumpkii/$name" > "$RUNNER_TEMP/certificate"
-          fingerprint=$(awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}' "$RUNNER_TEMP/certificate")
+          # Build Tools 37 prefixes this field with the signing scheme in place of "Signer #1".
+          fingerprint=$(awk '/certificate SHA-256 digest:/ {print tolower($NF)}' "$RUNNER_TEMP/certificate" | sort -u)
+          if [[ ! "$fingerprint" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Expected one distinct signing certificate SHA-256 digest from apksigner"
+            exit 1
+          fi
           application=$("$(dirname "$tools")/aapt" dump badging "build/pumpkii/$name" | sed -n '/^package: /p')
           if [[ "$signed" == true ]]; then
-            test "$fingerprint" = e7a33074e652401a6b768e5d352e98e31a78e16dd31b7c8c0f4f8c436fa69937
-            [[ "$application" == "package: name='click.pumpkii.orca.mobile'"* ]]
+            if [[ "$fingerprint" != e7a33074e652401a6b768e5d352e98e31a78e16dd31b7c8c0f4f8c436fa69937 ]]; then
+              echo "::error::APK signing certificate does not match the existing Pumpkii release"
+              exit 1
+            fi
+            if [[ "$application" != "package: name='click.pumpkii.orca.mobile'"* ]]; then
+              echo "::error::Expected the Pumpkii release package, got $application"
+              exit 1
+            fi
           fi
           (cd build/pumpkii && sha256sum "$name" > "$name.sha256")
           printf '%s\n' "$application" "Certificate SHA-256: $fingerprint" "Bytes: $(stat -c%s "build/pumpkii/$name")" | tee -a "$GITHUB_STEP_SUMMARY"
           cat "build/pumpkii/$name.sha256" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "signed=$signed" >> "$GITHUB_OUTPUT"
           echo "version=$(node -p 'require("./app.json").expo.version')" >> "$GITHUB_OUTPUT"
-      - name: Confirm signed release build
-        if: steps.apk.outputs.signed != 'true'
-        run: exit 1
+      - uses: actions/upload-artifact@v7
+        if: steps.inputs.outputs.build == 'true'
+        with:
+          name: pumpkii-android
+          path: mobile/build/pumpkii/
+          if-no-files-found: error
+
+  publish:
+    needs: android
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.android.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pumpkii-android
+      - name: Publish versioned APK and refresh the permanent QR download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.android.outputs.version }}
+        run: |
+          set -euo pipefail
+          sha256sum -c Orca-Pumpkii.apk.sha256
+          tag="pumpkii-android-v$VERSION"
+          files=(Orca-Pumpkii.apk Orca-Pumpkii.apk.sha256)
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "${files[@]}" --prerelease --target "$GITHUB_SHA" --title "Orca Pumpkii v$VERSION" --notes "Android · $GITHUB_SHA"
+          fi
+          if gh release view pumpkii-android >/dev/null 2>&1; then
+            current=$(gh release view pumpkii-android --json name --jq .name)
+            if [[ "$current" =~ v0\.1\.([0-9]+)$ && "${BASH_REMATCH[1]}" -gt "$GITHUB_RUN_NUMBER" ]]; then exit 0; fi
+            gh release upload pumpkii-android "${files[@]}" --clobber
+            gh release edit pumpkii-android --title "Android · v$VERSION" --notes "Source: $tag · $GITHUB_SHA"
+          else
+            gh release create pumpkii-android "${files[@]}" --prerelease --target "$GITHUB_SHA" --title "Android · v$VERSION" --notes "Source: $tag · $GITHUB_SHA"
+          fi
+
+  ios-simulator:
+    if: github.repository == 'chenguijie/Orca' && inputs.target == 'ios-simulator'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: ./.github/actions/setup-pnpm
+        with:
+          package-json-file: mobile/package.json
+      - uses: ./.github/actions/install-mobile-dependencies
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: mobile
+      - name: Build for iOS Simulator
+        working-directory: mobile
+        run: |
+          pnpm exec expo prebuild --platform ios --no-install
+          cd ios
+          bundle exec pod install
+          xcodebuild -workspace Orca.xcworkspace -scheme Orca -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO
+          ditto -c -k --keepParent "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/Orca.app" "$RUNNER_TEMP/Orca-Simulator.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pumpkii-ios-simulator
+          path: ${{ runner.temp }}/Orca-Simulator.zip
+          if-no-files-found: error
